@@ -1,0 +1,69 @@
+@import '@fontsource-variable/archivo/standard.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-base: #14161c;
+  --color-panel: #1c1f27;
+  --color-raised: #242833;
+  --color-line: #2b303c;
+  --color-paper: #ece8df;
+  --color-muted: #8b91a1;
+  --color-tungsten: #f0a63a;
+  --color-tungsten-deep: #c9821c;
+  --color-voice: #5ec4d2;
+  --color-music: #a08cf0;
+  --color-sfx: #ef7a8c;
+  --color-ok: #6fcf8e;
+  --color-bad: #ef6b5b;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  background: var(--color-base);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.tc {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+}
+.condensed {
+  font-variation-settings: 'wdth' 70;
+}
+.wide {
+  font-variation-settings: 'wdth' 118;
+}
+:focus-visible {
+  outline: 2px solid var(--color-tungsten);
+  outline-offset: 2px;
+}
+input[type='range'] {
+  accent-color: var(--color-tungsten);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar {
+  display: none;
+}
+.perf {
+  background-image: radial-gradient(circle, var(--color-base) 2.5px, transparent 3px);
+  background-size: 12px 8px;
+  background-repeat: repeat-x;
+}

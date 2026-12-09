@@ -1,0 +1,121 @@
+// SQLite schema. JSON values are stored as strings (parsed in services).
+// Migrations in prisma/migrations are applied automatically on server start.
+
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+model Project {
+  id               String   @id
+  name             String
+  script           String   @default("")
+  // manual | auto
+  mode             String   @default("manual")
+  // 9:16 | 16:9 | 1:1
+  aspect           String   @default("9:16")
+  // JSON: { [stage]: { status: "pending"|"done"|"approved", at?: string } }
+  stages           String   @default("{}")
+  // JSON: style bible / analysis summary
+  analysis         String   @default("{}")
+  // full | scene
+  voiceMode        String   @default("full")
+  // JSON: { voiceId, voiceName, modelId, stability, similarity, style, speakerBoost }
+  voiceSettings    String   @default("{}")
+  // JSON: { speed, trimStart, trimEnd, fadeIn, fadeOut, removeSilence, minSilence, keepSilence }
+  audioProcessing  String   @default("{}")
+  fullVoiceAssetId String?
+  // JSON timeline document (tracks + clips)
+  timeline         String   @default("{}")
+  // JSON: { autoApproveStoryboard, ... }
+  options          String   @default("{}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  scenes           Scene[]
+  assets           Asset[]
+  jobs             Job[]
+}
+
+model Scene {
+  id                String   @id
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  order             Int
+  // hook | intro | main | transition | ending | cta
+  section           String   @default("main")
+  title             String   @default("")
+  dialogue          String
+  visualDescription String   @default("")
+  imagePrompt       String   @default("")
+  camera            String   @default("slow zoom in")
+  transition        String   @default("fade")
+  estDuration       Float    @default(3)
+  // none | queued | generating | ready | approved | rejected | error
+  imageStatus       String   @default("none")
+  imageError        String?
+  imageAssetId      String?
+  // none | queued | generating | ready | error
+  audioStatus       String   @default("none")
+  audioError        String?
+  audioAssetId      String?
+  // Aligned times within the main voiceover (seconds)
+  startTime         Float?
+  endTime           Float?
+  // tts | forced | estimated | scene
+  alignSource       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([projectId, order])
+}
+
+model Asset {
+  id        String   @id
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // image | voice_full | voice_scene | music | sfx | upload_image | upload_video | render
+  kind      String
+  // Path relative to DATA_DIR
+  path      String
+  mime      String
+  duration  Float?
+  width     Int?
+  height    Int?
+  // JSON metadata (alignment, processing, source, prompt...)
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([projectId, kind])
+}
+
+model Job {
+  id        String   @id
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String
+  // queued | running | waiting | done | error | cancelled
+  status    String   @default("queued")
+  progress  Float    @default(0)
+  message   String   @default("")
+  // JSON input / result
+  input     String   @default("{}")
+  result    String   @default("{}")
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, type])
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  encrypted Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
