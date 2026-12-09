@@ -1,5 +1,10 @@
 # Reel Production Studio
 
+[![Launch Reel Studio](https://github.com/codespaces/badge.svg)](https://codespaces.new/prince4424/reel-production-studio?quickstart=1)
+
+**One tap to launch:** https://codespaces.new/prince4424/reel-production-studio?quickstart=1
+Opens your existing codespace if you have one, otherwise creates it. The app starts on its own and opens in a new tab.
+
 Paste a script, get a finished Instagram Reel. A self-hosted, phone-friendly studio that breaks a script into scenes, makes or imports pictures, video and voice, times every picture to the narration, and exports an MP4 with FFmpeg.
 
 It is yours: your server, your SQLite database, your media folder, your source code. It does not need Claude, GitHub or any paid AI service to open, edit or export projects. AI providers are optional adapters, free ones first, and **Free-only mode is on by default and enforced by the server**.
