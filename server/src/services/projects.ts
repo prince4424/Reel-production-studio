@@ -57,6 +57,12 @@ export interface ProjectOptions {
   sceneGap: number;
   captions: boolean;
   captionStyle: 'bold' | 'clean' | 'karaoke';
+  captionFont: 'Poppins' | 'Noto Sans Devanagari';
+  /** vertical position of captions, 0 = top, 1 = bottom */
+  captionPosition: number;
+  captionSize: number;
+  captionColor: string;
+  highlightColor: string;
   visualStyle: string;
 }
 
@@ -65,6 +71,11 @@ export const DEFAULT_OPTIONS: ProjectOptions = {
   sceneGap: 0.15,
   captions: true,
   captionStyle: 'bold',
+  captionFont: 'Poppins',
+  captionPosition: 0.72,
+  captionSize: 1,
+  captionColor: '#FFFFFF',
+  highlightColor: '#F0A63A',
   visualStyle: 'Photorealistic, premium cinematic lighting, shallow depth of field, rich color grade, 35mm film look',
 };
 

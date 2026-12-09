@@ -32,6 +32,11 @@ export interface ProjectOptions {
   sceneGap: number;
   captions: boolean;
   captionStyle: 'bold' | 'clean' | 'karaoke';
+  captionFont: 'Poppins' | 'Noto Sans Devanagari';
+  captionPosition: number;
+  captionSize: number;
+  captionColor: string;
+  highlightColor: string;
   visualStyle: string;
 }
 
@@ -133,6 +138,7 @@ export interface Clip {
   assetId?: string | null;
   sceneId?: string | null;
   text?: string;
+  words?: { text: string; start: number; end: number }[];
   props?: ClipProps;
 }
 
@@ -140,9 +146,9 @@ export interface ClipProps {
   volume?: number;
   fadeIn?: number;
   fadeOut?: number;
-  motion?: 'zoom_in' | 'zoom_out' | 'pan_left' | 'pan_right' | 'pan_up' | 'pan_down' | 'none';
+  motion?: string;
   motionAmount?: number;
-  transition?: 'none' | 'fade' | 'fadeblack' | 'slideleft' | 'slideup' | 'circleopen' | 'dissolve' | 'zoomin';
+  transition?: string;
   transitionDuration?: number;
   /** Text overlay position (0..1 of frame height) */
   y?: number;
@@ -150,6 +156,7 @@ export interface ClipProps {
   color?: string;
   duck?: boolean;
   loop?: boolean;
+  auto?: boolean;
 }
 
 export interface Timeline {

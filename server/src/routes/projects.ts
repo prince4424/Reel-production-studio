@@ -74,6 +74,11 @@ const optionsSchema = z
     sceneGap: z.number().min(0).max(3),
     captions: z.boolean(),
     captionStyle: z.enum(['bold', 'clean', 'karaoke']),
+    captionFont: z.enum(['Poppins', 'Noto Sans Devanagari']),
+    captionPosition: z.number().min(0.05).max(0.95),
+    captionSize: z.number().min(0.5).max(2),
+    captionColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+    highlightColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
     visualStyle: z.string().max(1000),
   })
   .partial();
