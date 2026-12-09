@@ -3,6 +3,7 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public code?: string,
+    public details?: any,
   ) {
     super(message);
   }
@@ -18,7 +19,7 @@ async function handle<T>(res: Response): Promise<T> {
   }
   if (!res.ok) {
     if (res.status === 401 && json?.code === 'auth_required') window.dispatchEvent(new Event('auth-required'));
-    throw new ApiError(res.status, json?.error ?? `Request failed (${res.status})`, json?.code);
+    throw new ApiError(res.status, json?.error ?? `Request failed (${res.status})`, json?.code, json?.details);
   }
   return json as T;
 }

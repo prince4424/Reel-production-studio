@@ -23,7 +23,7 @@ interface ProjectSummary {
 export function Dashboard() {
   const nav = useNavigate();
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
-  const [keys, setKeys] = useState<{ openai: boolean; elevenlabs: boolean; testMode: boolean } | null>(null);
+  const [routing, setRouting] = useState<{ freeOnly: boolean; offline: boolean; aiImages: boolean; aiVoice: boolean } | null>(null);
   const [name, setName] = useState('');
   const [script, setScript] = useState('');
   const [mode, setMode] = useState<'manual' | 'auto'>('manual');
@@ -36,8 +36,15 @@ export function Dashboard() {
   useEffect(() => {
     load();
     api
-      .get('/api/settings')
-      .then((d) => setKeys({ openai: d.keys.openai.configured, elevenlabs: d.keys.elevenlabs.configured, testMode: d.settings.testMode }))
+      .get('/api/providers')
+      .then((d) =>
+        setRouting({
+          freeOnly: d.settings.freeOnly,
+          offline: d.settings.offlineMode,
+          aiImages: d.routing.image.some((r: any) => !r.blockedReason),
+          aiVoice: d.routing.voice.some((r: any) => !r.blockedReason),
+        }),
+      )
       .catch(() => {});
   }, []);
 
@@ -71,16 +78,17 @@ export function Dashboard() {
 
   return (
     <main className="mx-auto max-w-6xl px-3 py-5 sm:px-5 sm:py-8">
-      {keys && !keys.testMode && (!keys.openai || !keys.elevenlabs) && (
+      {routing && (!routing.aiImages || !routing.aiVoice) && (
         <Notice tone="warn" className="mb-5">
           <span className="inline-flex items-center gap-1.5">
             <KeyRound className="size-4" />
-            {!keys.openai && !keys.elevenlabs ? 'OpenAI and ElevenLabs keys are' : !keys.openai ? 'OpenAI key is' : 'ElevenLabs key is'} not set yet.
+            No {!routing.aiImages && !routing.aiVoice ? 'image or voice' : !routing.aiImages ? 'image' : 'voice'} generator is set up yet.
           </span>{' '}
-          <Link to="/settings" className="text-tungsten underline underline-offset-2">
-            Add them in Settings
-          </Link>{' '}
-          or turn on Test mode to try the workflow offline.
+          You can still upload your own files, or{' '}
+          <Link to="/providers" className="text-tungsten underline underline-offset-2">
+            set up a free provider
+          </Link>
+          .
         </Notice>
       )}
 

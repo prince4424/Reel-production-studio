@@ -1,74 +1,73 @@
 import { prisma } from '../db.js';
-import { config } from '../config.js';
 import { encrypt, decrypt } from '../lib/crypto.js';
 import { registerSecret } from '../lib/logger.js';
 
-export type SecretName = 'openaiKey' | 'elevenKey';
+/** Secrets are per provider. Env vars win over values saved from the Settings screen. */
+export const SECRET_ENV: Record<string, string> = {
+  openai: 'OPENAI_API_KEY',
+  elevenlabs: 'ELEVENLABS_API_KEY',
+  cloudflare: 'CLOUDFLARE_API_TOKEN',
+  pollinations: 'POLLINATIONS_API_KEY',
+  huggingface: 'HF_TOKEN',
+  gemini: 'GEMINI_API_KEY',
+};
+export type SecretName = keyof typeof SECRET_ENV;
 
-export interface AppSettings {
-  openaiTextModel: string;
-  openaiImageModel: string;
-  imageSize: string;
-  imageQuality: string;
-  elevenModel: string;
-  /** When true, providers are replaced by offline test generators (no API calls, no cost). */
-  testMode: boolean;
-  wordsPerSecond: number;
+for (const env of Object.values(SECRET_ENV)) registerSecret(process.env[env]);
+
+function envSecret(name: string) {
+  const env = SECRET_ENV[name];
+  return env ? (process.env[env] ?? '') : '';
 }
 
-export const DEFAULTS: AppSettings = {
-  openaiTextModel: config.env.openaiTextModel || 'gpt-5.6',
-  openaiImageModel: config.env.openaiImageModel || 'gpt-image-2',
-  imageSize: '1024x1536',
-  imageQuality: 'high',
-  elevenModel: config.env.elevenModel || 'eleven_multilingual_v2',
-  testMode: false,
-  wordsPerSecond: 2.6,
-};
-
-const ENV_SECRETS: Record<SecretName, string> = {
-  openaiKey: config.env.openaiKey,
-  elevenKey: config.env.elevenKey,
-};
-Object.values(ENV_SECRETS).forEach(registerSecret);
-
-export async function getSecret(name: SecretName): Promise<string> {
-  if (ENV_SECRETS[name]) return ENV_SECRETS[name];
-  const row = await prisma.setting.findUnique({ where: { key: name } });
+export async function getSecret(name: string): Promise<string> {
+  const fromEnv = envSecret(name);
+  if (fromEnv) return fromEnv;
+  const row = await prisma.setting.findUnique({ where: { key: `secret.${name}` } });
   if (!row) return '';
   try {
     const v = row.encrypted ? decrypt(row.value) : row.value;
     registerSecret(v);
     return v;
   } catch {
-    return ''; // APP_SECRET changed: key must be re-entered
+    return ''; // APP_SECRET changed: the key must be entered again
   }
 }
 
-export async function setSecret(name: SecretName, value: string) {
+export async function setSecret(name: string, value: string) {
+  if (!(name in SECRET_ENV)) throw new Error('Unknown secret');
+  const key = `secret.${name}`;
   const trimmed = value.trim();
   if (!trimmed) {
-    await prisma.setting.deleteMany({ where: { key: name } });
+    await prisma.setting.deleteMany({ where: { key } });
     return;
   }
   registerSecret(trimmed);
   const enc = encrypt(trimmed);
-  await prisma.setting.upsert({
-    where: { key: name },
-    create: { key: name, value: enc, encrypted: true },
-    update: { value: enc, encrypted: true },
-  });
+  await prisma.setting.upsert({ where: { key }, create: { key, value: enc, encrypted: true }, update: { value: enc, encrypted: true } });
 }
 
-export async function secretStatus(name: SecretName) {
-  const source = ENV_SECRETS[name] ? 'env' : 'settings';
+export async function secretStatus(name: string) {
   const v = await getSecret(name);
-  return {
-    configured: !!v,
-    source: v ? source : null,
-    hint: v ? `••••${v.slice(-4)}` : null,
-  };
+  return { configured: !!v, source: v ? (envSecret(name) ? 'env' : 'settings') : null, hint: v ? `••••${v.slice(-4)}` : null };
 }
+
+export interface AppSettings {
+  /** Paid providers are refused by the server while this is on. On by default. */
+  freeOnly: boolean;
+  /** Only local tools (rules, Piper, local SD, FFmpeg, uploads). No network AI calls at all. */
+  offlineMode: boolean;
+  /** Offline placeholder generators for trying the workflow (beep voice, drawn frames). */
+  testMode: boolean;
+  wordsPerSecond: number;
+}
+
+export const DEFAULTS: AppSettings = {
+  freeOnly: true,
+  offlineMode: false,
+  testMode: false,
+  wordsPerSecond: 2.6,
+};
 
 export async function getSettings(): Promise<AppSettings> {
   const rows = await prisma.setting.findMany({ where: { key: { startsWith: 'app.' } } });
@@ -93,4 +92,19 @@ export async function updateSettings(patch: Partial<AppSettings>) {
     await prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
   }
   return getSettings();
+}
+
+export async function getJsonSetting<T>(key: string, fallback: T): Promise<T> {
+  const row = await prisma.setting.findUnique({ where: { key } });
+  if (!row) return fallback;
+  try {
+    return JSON.parse(row.value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function setJsonSetting(key: string, value: unknown) {
+  const v = JSON.stringify(value);
+  await prisma.setting.upsert({ where: { key }, create: { key, value: v }, update: { value: v } });
 }

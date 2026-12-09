@@ -16,13 +16,6 @@ export const config = {
   migrationsDir: path.join(serverRoot, 'prisma', 'migrations'),
   ffmpegPath: process.env.FFMPEG_PATH ?? 'ffmpeg',
   ffprobePath: process.env.FFPROBE_PATH ?? 'ffprobe',
-  env: {
-    openaiKey: process.env.OPENAI_API_KEY ?? '',
-    elevenKey: process.env.ELEVENLABS_API_KEY ?? '',
-    openaiTextModel: process.env.OPENAI_TEXT_MODEL ?? '',
-    openaiImageModel: process.env.OPENAI_IMAGE_MODEL ?? '',
-    elevenModel: process.env.ELEVENLABS_MODEL ?? '',
-  },
 };
 
 fs.mkdirSync(config.dataDir, { recursive: true });

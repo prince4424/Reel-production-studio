@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router';
 import clsx from 'clsx';
-import { Clapperboard, Film, Settings as SettingsIcon } from 'lucide-react';
+import { Clapperboard, Film, Settings as SettingsIcon, Cpu, Gauge } from 'lucide-react';
 import { api } from './lib/api';
 import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { SettingsPage } from './pages/Settings';
 import { ExportsPage } from './pages/Exports';
 import { ProjectPage } from './pages/Project';
+import { ProvidersPage } from './pages/Providers';
+import { UsagePage } from './pages/Usage';
+import { ApprovalDialog } from './components/Approval';
 import { Spinner } from './components/ui';
 
 export function App() {
@@ -31,9 +34,11 @@ export function App() {
             <span className="grid size-7 place-items-center rounded-md bg-tungsten text-[#1a1206]">
               <Clapperboard className="size-4" />
             </span>
-            <span className="wide text-[15px] font-semibold tracking-tight">Reel Studio</span>
+            <span className="wide hidden text-[15px] font-semibold tracking-tight min-[400px]:inline">Reel Studio</span>
           </NavLink>
           <TopLink to="/" icon={<Film className="size-4" />} label="Projects" end />
+          <TopLink to="/providers" icon={<Cpu className="size-4" />} label="AI providers" />
+          <TopLink to="/usage" icon={<Gauge className="size-4" />} label="Cost" />
           <TopLink to="/exports" icon={<Clapperboard className="size-4" />} label="Exports" />
           <TopLink to="/settings" icon={<SettingsIcon className="size-4" />} label="Settings" />
         </div>
@@ -42,8 +47,11 @@ export function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/exports" element={<ExportsPage />} />
+        <Route path="/providers" element={<ProvidersPage />} />
+        <Route path="/usage" element={<UsagePage />} />
         <Route path="/p/:id/*" element={<ProjectPage />} />
       </Routes>
+      <ApprovalDialog />
     </div>
   );
 }

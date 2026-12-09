@@ -74,6 +74,17 @@ export interface Scene {
   startTime: number | null;
   endTime: number | null;
   alignSource: string | null;
+  videoPrompt: string;
+  negativePrompt: string;
+  lighting: string;
+  location: string;
+  mood: string;
+  onScreenText: string;
+  mediaType: 'image' | 'video';
+  motion: string;
+  videoAssetId: string | null;
+  videoStatus: string;
+  videoError: string | null;
 }
 
 export interface Asset {
