@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { CheckCircle2, CircleAlert } from 'lucide-react';
 import { api, errorText } from '../lib/api';
 import { Button, Notice, Panel, Spinner, Toggle, Slider } from '../components/ui';
+import { BackupPanel } from '../components/BackupPanel';
 
 interface SettingsData {
   settings: { freeOnly: boolean; offlineMode: boolean; testMode: boolean; wordsPerSecond: number };
@@ -84,6 +85,8 @@ export function SettingsPage() {
         </Button>
       </Panel>
 
+
+      <BackupPanel />
 
       <Panel className="space-y-2 p-4">
         <h2 className="font-semibold">This server</h2>

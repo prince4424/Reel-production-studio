@@ -4,7 +4,7 @@ import { ArrowDown, ArrowUp, ChevronDown, Combine, Plus, Scissors, Sparkles, Tra
 import { useProject, startJob } from '../../store/project';
 import { api, errorText } from '../../lib/api';
 import { tc } from '../../lib/format';
-import { Button, Field, Input, Notice, Select, Textarea } from '../../components/ui';
+import { Button, Field, Input, Notice, Select, Textarea, Toggle } from '../../components/ui';
 import { StageFooter } from '../../components/StageFooter';
 import { ProviderPicker } from '../../components/ProviderPicker';
 import { withApproval } from '../../components/Approval';
@@ -102,6 +102,20 @@ export function ScenesStep() {
           </p>
         )}
       </details>
+
+      {project!.mode === 'auto' && (
+        <div className="mt-3 rounded-lg border border-line bg-panel p-3">
+          <Toggle
+            checked={project!.options.autoApproveStoryboard}
+            onChange={async (v) => {
+              await api.patch(`/api/projects/${project!.id}`, { options: { autoApproveStoryboard: v } });
+              setProject({ options: { ...project!.options, autoApproveStoryboard: v } });
+            }}
+            label="One-click may skip this review"
+            hint="Off: the automatic run pauses here so you can check prompts before any images are made. Free providers only either way."
+          />
+        </div>
+      )}
 
       <div className="mt-5 mb-2 flex items-baseline justify-between">
         <h2 className="text-lg font-semibold">{scenes.length} scenes</h2>

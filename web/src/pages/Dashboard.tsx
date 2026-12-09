@@ -5,6 +5,7 @@ import { KeyRound, Search, Trash2, Zap, Hand } from 'lucide-react';
 import { api, errorText } from '../lib/api';
 import { ago, wordCount } from '../lib/format';
 import { Button, Input, Notice, Textarea, Spinner } from '../components/ui';
+import { Upload } from 'lucide-react';
 import type { Asset, StageKey, StageState } from '../types';
 
 interface ProjectSummary {
@@ -170,6 +171,26 @@ export function Dashboard() {
       <section className="mt-8">
         <div className="mb-3 flex items-center gap-3">
           <h2 className="mr-auto text-lg font-semibold">Project library</h2>
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-raised/60 px-3 text-sm">
+            <Upload className="size-4" />
+            <span className="hidden sm:inline">Import ZIP</span>
+            <input
+              type="file"
+              accept=".zip,application/zip"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                try {
+                  await api.upload('/api/import', f);
+                  load();
+                } catch (err) {
+                  setError(errorText(err));
+                }
+              }}
+            />
+          </label>
           <div className="relative w-44 sm:w-64">
             <Search className="pointer-events-none absolute top-3 left-2.5 size-4 text-muted" />
             <Input placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-8" />

@@ -5,6 +5,7 @@ import { useProject, startJob } from '../../store/project';
 import { errorText } from '../../lib/api';
 import { tc, ago } from '../../lib/format';
 import { Button, Notice, Panel, Progress } from '../../components/ui';
+import { ProjectFiles } from '../../components/ProjectFiles';
 
 function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
@@ -88,6 +89,7 @@ export function ExportStep() {
           </ul>
         </section>
       )}
+      <ProjectFiles />
     </div>
   );
 }

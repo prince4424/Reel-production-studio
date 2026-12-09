@@ -74,6 +74,11 @@ export function ProjectPage() {
             )}
           </div>
           {j.status !== 'waiting' && <Progress value={j.progress} />}
+          {j.status === 'waiting' && j.result?.waitingFor === 'scenes' && (
+            <NavLink to="scenes" className="mt-1 inline-block text-sm text-tungsten underline">
+              Review scenes
+            </NavLink>
+          )}
         </div>
       ))}
       <RecentJobErrors />
