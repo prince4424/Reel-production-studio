@@ -5,6 +5,8 @@ import { badRequest } from '../lib/errors.js';
 import { getProjectOr404, setStage } from '../services/projects.js';
 import { buildTimeline, ensureCoverage, toSrt, type Timeline } from '../services/timeline.js';
 import { snapshot } from '../services/versions.js';
+import { enqueue } from '../services/jobs.js';
+import '../services/render.js';
 
 export const timelineRouter = Router({ mergeParams: true });
 const pid = (req: { params: unknown }) => String((req.params as Record<string, string>).id);
@@ -56,4 +58,19 @@ timelineRouter.get('/captions.srt', async (req, res) => {
   res.type('application/x-subrip');
   res.attachment(`${p.name.replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'captions'}.srt`);
   res.send(toSrt(tl));
+});
+
+timelineRouter.post('/render', async (req, res) => {
+  const p = await getProjectOr404(pid(req));
+  const body = z
+    .object({
+      resolution: z.enum(['720p', '1080p']).default('1080p'),
+      fps: z.union([z.literal(30), z.literal(60)]).default(30),
+      aspect: z.enum(['9:16', '16:9', '1:1']).optional(),
+      preview: z.boolean().default(false),
+    })
+    .parse(req.body ?? {});
+  const running = await prisma.job.count({ where: { projectId: p.id, type: 'render', status: { in: ['queued', 'running'] } } });
+  if (running) throw badRequest('A render is already running for this project.');
+  res.status(202).json({ job: await enqueue('render', p.id, body) });
 });
