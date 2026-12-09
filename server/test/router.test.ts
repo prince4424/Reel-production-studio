@@ -12,6 +12,7 @@ const run = async (a: any) => {
 
 describe('free-first router', () => {
   beforeAll(async () => {
+    await updateSettings({ testMode: false, offlineMode: false, freeOnly: true });
     await setSecret('openai', 'sk-test-not-real-0000000000');
     await updateProviderConfig('openai', { enabled: true });
   });

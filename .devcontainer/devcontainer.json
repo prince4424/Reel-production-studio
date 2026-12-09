@@ -1,0 +1,14 @@
+{
+  "name": "Reel Production Studio",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "hostRequirements": { "cpus": 2, "memory": "4gb" },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg && npm install && npm run build",
+  "postStartCommand": "bash scripts/codespace-start.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Reel Studio", "onAutoForward": "openBrowser" }
+  },
+  "containerEnv": {
+    "DATA_DIR": "/workspaces/reel-studio-data"
+  }
+}

@@ -1,0 +1,16 @@
+# Render.com blueprint: always-on hosting with a persistent disk (Render bills the instance and disk).
+services:
+  - type: web
+    name: reel-production-studio
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: APP_PASSWORD
+        sync: false
+      - key: APP_SECRET
+        generateValue: true

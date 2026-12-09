@@ -7,6 +7,8 @@ const serverRoot = path.resolve(import.meta.dirname, '..');
 
 export const config = {
   port: Number(process.env.PORT ?? 8080),
+  /** 127.0.0.1 by default (this computer only). Set HOST=0.0.0.0 to serve a network; that requires APP_PASSWORD. */
+  host: process.env.HOST ?? '127.0.0.1',
   dataDir: path.resolve(process.env.DATA_DIR ?? path.join(serverRoot, 'data')),
   appPassword: process.env.APP_PASSWORD ?? '',
   serverRoot,
