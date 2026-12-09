@@ -78,6 +78,7 @@ export function serializeAsset(a: Asset | null | undefined) {
     width: a.width,
     height: a.height,
     meta: parseJson<Record<string, any>>(a.meta, {}),
+    sceneId: a.sceneId,
     url: `/api/media/${a.id}`,
     createdAt: a.createdAt,
   };

@@ -6,6 +6,7 @@ import { config } from '../../config.js';
 import { runFfmpeg } from '../../lib/ffmpeg.js';
 import { AppError } from '../../lib/errors.js';
 import type { ProviderAdapter, WordTiming } from '../types.js';
+import { hasDevanagari } from '../../lib/text.js';
 
 const FREE = { usd: 0, units: 0, unitLabel: '' };
 
@@ -73,12 +74,16 @@ export const testProvider: ProviderAdapter = {
     try {
       const out = path.join(tmp, 'frame.png');
       const textFile = path.join(tmp, 'text.txt');
-      fs.writeFileSync(textFile, wrap(req.prompt.replace(/^Vertical.*?\.\s*/, ''), Math.max(14, Math.round(req.width / 36))).slice(0, 600));
+      // drawtext has no font fallback: draw Devanagari-only text with the Devanagari font, else Latin with Poppins.
+      const quoted = /"([^"]+)"/.exec(req.prompt)?.[1] ?? req.prompt;
+      const label = hasDevanagari(quoted) ? quoted.replace(/[A-Za-z]+/g, '').replace(/\s+/g, ' ').trim() : quoted;
+      fs.writeFileSync(textFile, wrap(label, Math.max(14, Math.round(req.width / 36))).slice(0, 600));
       const hue = Math.abs(hash(req.prompt)) % 360;
-      const font = fontFor(req.prompt);
+      const font = fontFor(label);
+      const latin = fontFor('');
       await runFfmpeg([
         '-f', 'lavfi', '-i', `gradients=s=${req.width}x${req.height}:c0=0x1c2033:c1=0x${hslHex(hue)}:x0=0:y0=0:x1=${req.width}:y1=${req.height}:d=1`,
-        '-vf', `drawtext=fontfile='${font}':textfile='${textFile}':fontcolor=white@0.92:fontsize=${Math.round(req.width / 22)}:line_spacing=12:x=(w-tw)/2:y=(h-th)/2,drawtext=fontfile='${font}':text='TEST FRAME':fontcolor=white@0.5:fontsize=${Math.round(req.width / 28)}:x=(w-tw)/2:y=h*0.08`,
+        '-vf', `drawtext=fontfile='${font}':textfile='${textFile}':fontcolor=white@0.92:fontsize=${Math.round(req.width / 22)}:line_spacing=12:x=(w-tw)/2:y=(h-th)/2,drawtext=fontfile='${latin}':text='TEST FRAME':fontcolor=white@0.5:fontsize=${Math.round(req.width / 28)}:x=(w-tw)/2:y=h*0.08`,
         '-frames:v', '1', out,
       ]);
       return { data: fs.readFileSync(out), mime: 'image/png', model: 'test' };

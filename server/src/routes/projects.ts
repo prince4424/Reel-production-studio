@@ -142,21 +142,29 @@ const upload = multer({
   limits: { fileSize: 500 * 1024 * 1024 },
 });
 
-const UPLOAD_KINDS = ['upload_image', 'upload_video', 'music', 'sfx', 'voice_full'] as const;
+const UPLOAD_KINDS = ['upload_image', 'upload_video', 'music', 'sfx', 'voice_full', 'voice_scene'] as const;
 
 projectsRouter.post('/:id/uploads', upload.single('file'), async (req, res) => {
   const p = await getProjectOr404(String(req.params.id));
   const file = req.file;
   if (!file) throw badRequest('No file uploaded');
   try {
-    const mime = file.mimetype || 'application/octet-stream';
+    const ext0 = path.extname(file.originalname).toLowerCase();
+    const MIME: Record<string, string> = {
+      '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mkv': 'video/x-matroska',
+      '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+      '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.ogg': 'audio/ogg', '.flac': 'audio/flac',
+    };
+    const mime = !file.mimetype || file.mimetype === 'application/octet-stream' ? (MIME[ext0] ?? 'application/octet-stream') : file.mimetype;
     let kind = String(req.body?.kind ?? '');
     if (!kind) kind = mime.startsWith('image/') ? 'upload_image' : mime.startsWith('video/') ? 'upload_video' : 'music';
     if (!UPLOAD_KINDS.includes(kind as any)) throw badRequest('Unsupported upload kind');
     const info = await probe(file.path);
     if (kind === 'upload_image' && !info.hasVideo) throw badRequest('File is not a readable image');
     if (kind === 'upload_video' && !info.hasVideo) throw badRequest('File is not a readable video');
-    if (['music', 'sfx', 'voice_full'].includes(kind) && !info.hasAudio) throw badRequest('File has no audio');
+    if (['music', 'sfx', 'voice_full', 'voice_scene'].includes(kind) && !info.hasAudio) throw badRequest('File has no audio');
+    const sceneId = req.body?.sceneId ? String(req.body.sceneId) : null;
+    if (sceneId && !(await prisma.scene.findFirst({ where: { id: sceneId, projectId: p.id } }))) throw badRequest('Scene not found');
     const ext = path.extname(file.originalname).toLowerCase().replace(/[^a-z0-9.]/g, '').slice(0, 6) || '.bin';
     const assetId = id('ast_');
     const dest = path.join(projectDir(p.id, 'uploads'), `${assetId}${ext}`);
@@ -171,9 +179,15 @@ projectsRouter.post('/:id/uploads', upload.single('file'), async (req, res) => {
         duration: kind === 'upload_image' ? null : info.duration,
         width: info.width ?? null,
         height: info.height ?? null,
+        sceneId,
         meta: JSON.stringify({ originalName: file.originalname.slice(0, 200), source: 'upload' }),
       },
     });
+    if (sceneId && kind === 'upload_image') {
+      await prisma.scene.update({ where: { id: sceneId }, data: { imageAssetId: asset.id, imageStatus: 'ready', imageError: null } });
+    } else if (sceneId && kind === 'upload_video') {
+      await prisma.scene.update({ where: { id: sceneId }, data: { videoAssetId: asset.id, videoStatus: 'ready', mediaType: 'video', videoError: null } });
+    }
     res.status(201).json({ asset: serializeAsset(asset) });
   } finally {
     removeQuietly(file.path);

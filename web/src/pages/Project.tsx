@@ -10,6 +10,7 @@ import { ScriptStep } from './steps/ScriptStep';
 import { ScenesStep } from './steps/ScenesStep';
 import { VoiceStep } from './steps/VoiceStep';
 import { ImagesStep } from './steps/ImagesStep';
+import { VideoStep } from './steps/VideoStep';
 import { AlignStep } from './steps/AlignStep';
 import { StoryboardStep } from './steps/StoryboardStep';
 import { TimelineStep } from './steps/TimelineStep';
@@ -21,6 +22,7 @@ export const STEPS: { path: string; label: string; stages: StageKey[] }[] = [
   { path: 'scenes', label: 'Scenes', stages: ['analyze', 'scenes'] },
   { path: 'voice', label: 'Voice', stages: ['voice'] },
   { path: 'images', label: 'Images', stages: ['images'] },
+  { path: 'video', label: 'Video', stages: [] },
   { path: 'match', label: 'Match', stages: ['align'] },
   { path: 'storyboard', label: 'Storyboard', stages: ['storyboard'] },
   { path: 'timeline', label: 'Timeline', stages: ['timeline'] },
@@ -34,6 +36,7 @@ const JOB_LABELS: Record<string, string> = {
   voice_scenes: 'Generating scene voiceovers',
   voice_process: 'Processing audio',
   images: 'Generating images',
+  video: 'Generating video clip',
   image: 'Generating image',
   align: 'Matching images to dialogue',
   render: 'Rendering video',
@@ -51,7 +54,7 @@ export function ProjectPage() {
   if (error && !project) return <main className="mx-auto max-w-3xl px-3 py-8"><Notice tone="error">{error}</Notice></main>;
   if (loading || !project) return <main className="grid min-h-[50dvh] place-items-center"><Spinner /></main>;
 
-  const firstOpen = STEPS.find((s) => s.stages.some((st) => project.stages[st]?.status !== 'approved'))?.path ?? 'export';
+  const firstOpen = STEPS.find((s) => s.stages.length && s.stages.some((st) => project.stages[st]?.status !== 'approved'))?.path ?? 'export';
   const active = jobs.filter((j) => j.status === 'queued' || j.status === 'running' || j.status === 'waiting');
 
   return (
@@ -80,6 +83,7 @@ export function ProjectPage() {
         <Route path="scenes" element={<ScenesStep />} />
         <Route path="voice" element={<VoiceStep />} />
         <Route path="images" element={<ImagesStep />} />
+        <Route path="video" element={<VideoStep />} />
         <Route path="match" element={<AlignStep />} />
         <Route path="storyboard" element={<StoryboardStep />} />
         <Route path="timeline" element={<TimelineStep />} />
@@ -173,8 +177,8 @@ function StageRail() {
       <ol className="flex min-w-max overflow-hidden rounded-md border border-line bg-panel">
         {STEPS.map((step, i) => {
           const states = step.stages.map((s) => project!.stages[s]?.status);
-          const approved = states.every((s) => s === 'approved');
-          const done = !approved && states.every((s) => s === 'done' || s === 'approved');
+          const approved = states.length > 0 && states.every((s) => s === 'approved');
+          const done = !approved && states.length > 0 && states.every((s) => s === 'done' || s === 'approved');
           return (
             <li key={step.path} className="border-r border-line last:border-r-0">
               <NavLink

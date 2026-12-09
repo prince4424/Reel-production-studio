@@ -89,6 +89,7 @@ export interface Scene {
 
 export interface Asset {
   id: string;
+  sceneId: string | null;
   kind: string;
   mime: string;
   duration: number | null;

@@ -44,6 +44,7 @@ const sceneFields = z
     onScreenText: z.string().max(200),
     estDuration: z.number().min(0.3).max(120),
     mediaType: z.enum(['image', 'video']),
+    imageStatus: z.enum(['ready', 'approved', 'rejected']),
     imageAssetId: z.string().nullable(),
     videoAssetId: z.string().nullable(),
   })

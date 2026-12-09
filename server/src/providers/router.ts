@@ -72,7 +72,7 @@ export async function listCandidates(capability: Capability): Promise<Candidate[
     if (settings.testMode && a.meta.id !== 'test' && (capability === 'image' || capability === 'voice')) blockedReason = 'Test mode is on';
     else if (!settings.testMode && a.meta.id === 'test') blockedReason = 'Only used in Test mode';
     else if (settings.offlineMode && !a.meta.local) blockedReason = 'Offline mode: network providers are off';
-    else if (!config.enabled) blockedReason = 'Disabled in AI Providers';
+    else if (!config.enabled && a.meta.id !== 'test') blockedReason = 'Disabled in AI Providers';
     else if (!configured) blockedReason = 'Not set up';
     else if (!free && settings.freeOnly) blockedReason = 'Paid: blocked by Free-only mode';
     out.push({ adapter: a, config, secret, free, configured, blockedReason });
